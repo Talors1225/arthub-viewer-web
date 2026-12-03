@@ -482,6 +482,7 @@ async function showModel(model) {
     atlas = files.atlas;
     signal.throwIfAborted();
     const data = new SP.SkeletonBinary(new SP.AtlasAttachmentLoader(atlas)).readSkeletonData(files.bytes);
+    data.animations = data.animations.filter(a => !/_v3$/i.test(a.name));
     const skeleton = new SP.Skeleton(data);
     const stateData = new SP.AnimationStateData(data);
     stateData.defaultMix = 0.12;
@@ -520,6 +521,7 @@ async function showModel(model) {
         activeScene.extraAtlases.push(groupFiles.atlas);
         signal.throwIfAborted();
         const groupData = new SP.SkeletonBinary(new SP.AtlasAttachmentLoader(groupFiles.atlas)).readSkeletonData(groupFiles.bytes);
+        groupData.animations = groupData.animations.filter(a => !/_v3$/i.test(a.name));
         const groupSkeleton = new SP.Skeleton(groupData);
         const groupStateData = new SP.AnimationStateData(groupData);
         groupStateData.defaultMix = 0.12;
