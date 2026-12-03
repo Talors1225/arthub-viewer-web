@@ -464,11 +464,13 @@ async function showModel(model) {
   const dir = 'assets/' + model.dir;
   let atlas;
   try {
-    const [SP, profile] = await Promise.all([
+    const [SP, rawProfile] = await Promise.all([
       K.ensureSpine(model.spineVersion, '../viewer/vendor/'),
       K.fetchJSON(asset(dir + 'interaction.json'), { signal }),
     ]);
     signal.throwIfAborted();
+    const stripV23 = v => typeof v === 'string' ? v.replace(/_v[23]$/i, '') : Array.isArray(v) ? v.map(stripV23) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, val]) => [k, stripV23(val)])) : v;
+    const profile = stripV23(rawProfile);
     if (profile.schemaVersion !== 1 || profile.id !== model.id || !profile.groups.length) throw new Error('互动配置不匹配');
     if (!gl || runtime !== SP) {
       gl = K.createGL(canvas, SP);
@@ -1313,7 +1315,7 @@ async function start() {
     if (url.origin === location.origin || url.protocol === 'https:') audioRoot = url;
   }
   const [catalog, rules, sound] = await Promise.all([
-    K.fetchJSON('./catalog.json?v=20261203-strip-v2v3'), K.fetchJSON('./rules.json'),
+    K.fetchJSON('./catalog.json?v=20261203-strip-v2v3-fix'), K.fetchJSON('./rules.json'),
     audioRoot ? K.fetchJSON(new URL('manifest.json', audioRoot).href).catch(() => null) : null,
   ]);
   if (catalog.schemaVersion !== 1 || !catalog.models.length) throw new Error('资源目录为空或版本不匹配');

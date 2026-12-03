@@ -585,7 +585,7 @@
       "skel": "illust_dating23_1.skel",
       "atlas": "illust_dating23_1.atlas",
       "spineVersion": "4.2.43",
-      "previewAnimation": "idle1_v2",
+      "previewAnimation": "idle1",
       "groups": 4,
       "points": 80,
       "pages": 3,
