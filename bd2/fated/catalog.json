@@ -386,7 +386,11 @@
             "maxX": 1190,
             "maxY": 1120
           },
-          "fullFrameClips": ["motion1_15", "motion1_16", "motion1_17"]
+          "fullFrameClips": [
+            "motion1_15",
+            "motion1_16",
+            "motion1_17"
+          ]
         }
       },
       "thumbnail": "fated/dating16.webp"
@@ -572,6 +576,72 @@
         }
       },
       "thumbnail": "fated/dating22.webp"
+    },
+    {
+      "id": "dating23",
+      "name": "有缘之客 23",
+      "prefab": "Assets/AddressableResources/BundleCommon/Char/Datingillust/Illust_dating23.prefab",
+      "dir": "../../../updates/20261203-update/fated/Illust_dating23/",
+      "skel": "illust_dating23_1.skel",
+      "atlas": "illust_dating23_1.atlas",
+      "spineVersion": "4.2.43",
+      "previewAnimation": "idle1_v2",
+      "groups": 4,
+      "points": 80,
+      "pages": 3,
+      "frame": {
+        "minX": -1500.0,
+        "minY": -1500.0,
+        "maxX": 1500.0,
+        "maxY": 1500.0
+      },
+      "groupAssets": {
+        "1": {
+          "skel": "illust_dating23_1.skel",
+          "atlas": "illust_dating23_1.atlas",
+          "spineVersion": "4.2.43",
+          "frame": {
+            "minX": -1500.0,
+            "minY": -1500.0,
+            "maxX": 1500.0,
+            "maxY": 1500.0
+          }
+        },
+        "2": {
+          "skel": "illust_dating23_1.skel",
+          "atlas": "illust_dating23_1.atlas",
+          "spineVersion": "4.2.43",
+          "frame": {
+            "minX": -1500.0,
+            "minY": -1500.0,
+            "maxX": 1500.0,
+            "maxY": 1500.0
+          }
+        },
+        "3": {
+          "skel": "illust_dating23_2.skel",
+          "atlas": "illust_dating23_2.atlas",
+          "spineVersion": "4.2.43",
+          "frame": {
+            "minX": -1500.0,
+            "minY": -1500.0,
+            "maxX": 1500.0,
+            "maxY": 1500.0
+          }
+        },
+        "4": {
+          "skel": "illust_dating23_2.skel",
+          "atlas": "illust_dating23_2.atlas",
+          "spineVersion": "4.2.43",
+          "frame": {
+            "minX": -1500.0,
+            "minY": -1500.0,
+            "maxX": 1500.0,
+            "maxY": 1500.0
+          }
+        }
+      },
+      "thumbnail": "fated/dating23.webp"
     }
   ]
 }

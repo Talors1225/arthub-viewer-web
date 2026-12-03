@@ -1234,7 +1234,18 @@
           add(label, action.duration, skill?.index === action.index, () => selectSkill(action.index));
         }
       }
+      const subLayerAnims = new Set(), primaryAnims = new Set();
+      for (const l of (cut.layers || [])) {
+        if (l === cut.layers[0]) continue;
+        const src = l.source || {};
+        if (src.skel !== cut.layers[0]?.source?.skel) continue;
+        for (const [k, v] of Object.entries(src.animationMap || {})) {
+          primaryAnims.add(k);
+          if (v && v !== k) subLayerAnims.add(v);
+        }
+      }
       for (const animation of cut.data.animations) {
+        if (subLayerAnims.has(animation.name) && !primaryAnims.has(animation.name)) continue;
         if (q && !animation.name.toLowerCase().includes(q)) continue;
         add(animation.name, animation.duration, !skill && animation.name === curName,
           () => selectAnimation(animation.name));
