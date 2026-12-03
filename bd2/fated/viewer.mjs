@@ -482,7 +482,7 @@ async function showModel(model) {
     atlas = files.atlas;
     signal.throwIfAborted();
     const data = new SP.SkeletonBinary(new SP.AtlasAttachmentLoader(atlas)).readSkeletonData(files.bytes);
-    data.animations = data.animations.filter(a => !/_v3$/i.test(a.name));
+    data.animations = data.animations.filter(a => !/_v[23]$/i.test(a.name));
     const skeleton = new SP.Skeleton(data);
     const stateData = new SP.AnimationStateData(data);
     stateData.defaultMix = 0.12;
@@ -521,7 +521,7 @@ async function showModel(model) {
         activeScene.extraAtlases.push(groupFiles.atlas);
         signal.throwIfAborted();
         const groupData = new SP.SkeletonBinary(new SP.AtlasAttachmentLoader(groupFiles.atlas)).readSkeletonData(groupFiles.bytes);
-        groupData.animations = groupData.animations.filter(a => !/_v3$/i.test(a.name));
+        groupData.animations = groupData.animations.filter(a => !/_v[23]$/i.test(a.name));
         const groupSkeleton = new SP.Skeleton(groupData);
         const groupStateData = new SP.AnimationStateData(groupData);
         groupStateData.defaultMix = 0.12;
@@ -1313,7 +1313,7 @@ async function start() {
     if (url.origin === location.origin || url.protocol === 'https:') audioRoot = url;
   }
   const [catalog, rules, sound] = await Promise.all([
-    K.fetchJSON('./catalog.json?v=20261203-hide-d23'), K.fetchJSON('./rules.json'),
+    K.fetchJSON('./catalog.json?v=20261203-strip-v2v3'), K.fetchJSON('./rules.json'),
     audioRoot ? K.fetchJSON(new URL('manifest.json', audioRoot).href).catch(() => null) : null,
   ]);
   if (catalog.schemaVersion !== 1 || !catalog.models.length) throw new Error('资源目录为空或版本不匹配');
