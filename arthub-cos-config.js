@@ -459,6 +459,7 @@ window.ARTHUB_COS_CONFIG = {
     "/bd2/portraits/Assets/AddressableResources/BundleCommon/SkeletonData/char004292/": "https://pub-2a2fb9d525814c49bc1e9b659bd9618c.r2.dev/bd2/updates/20261203-update/portraits/Assets/AddressableResources/BundleCommon/SkeletonData/char004292/",
     "/bd2/portraits/Assets/AddressableResources/BundleCommon/SkeletonData/char067592/": "https://pub-2a2fb9d525814c49bc1e9b659bd9618c.r2.dev/bd2/updates/20261203-update/portraits/Assets/AddressableResources/BundleCommon/SkeletonData/char067592/",
     "/bd2/portraits/Assets/AddressableResources/BundleCommon/SkeletonData/char067804/": "https://pub-2a2fb9d525814c49bc1e9b659bd9618c.r2.dev/bd2/updates/20261203-update/portraits/Assets/AddressableResources/BundleCommon/SkeletonData/char067804/",
-    "/bd2/portraits/Assets/AddressableResources/BundleCommon/SkeletonData/char068002/": "https://pub-2a2fb9d525814c49bc1e9b659bd9618c.r2.dev/bd2/updates/20261203-update/portraits/Assets/AddressableResources/BundleCommon/SkeletonData/char068002/"
+    "/bd2/portraits/Assets/AddressableResources/BundleCommon/SkeletonData/char068002/": "https://pub-2a2fb9d525814c49bc1e9b659bd9618c.r2.dev/bd2/updates/20261203-update/portraits/Assets/AddressableResources/BundleCommon/SkeletonData/char068002/",
+    "/thumbs/bd2/portraits/": "https://pub-2a2fb9d525814c49bc1e9b659bd9618c.r2.dev/bd2/portraits/thumbs/bd2/portraits/"
   }
 };
