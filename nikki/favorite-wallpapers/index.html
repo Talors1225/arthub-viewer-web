@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIKKE · 珍藏品壁纸 | ArtHub</title>
+<script>
+  const legacy = new URLSearchParams(location.search);
+  const viewer = new URL('../viewer/cutscene.html', location.href);
+  viewer.searchParams.set('filter', 'wallpaper');
+  if (legacy.get('q')) viewer.searchParams.set('q', legacy.get('q'));
+  const id = legacy.get('id');
+  if (/^c\d+_\d+$/.test(id || '')) viewer.searchParams.set('id', 'favoriteitemscene_' + id);
+  location.replace(viewer.href);
+</script>
+</head>
+<body><a href="../viewer/cutscene.html?filter=wallpaper">打开 NIKKE 珍藏品壁纸资源库</a></body>
+</html>

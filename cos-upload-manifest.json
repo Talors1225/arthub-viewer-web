@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "generatedAt": "2026-10-17T23:47:03.468Z",
+  "bucketRoot": "https://pub-bdd986c6ec274f53b01df62ac49e02e2.r2.dev",
+  "note": "网页代码和小索引在 build/web/current/ 中；以下大目录对应 R2 资源，并保持远程前缀不变。",
+  "indexesKeptOnWebsite": true,
+  "sources": [
+    {
+      "key": "nikki",
+      "index": {
+        "local": "data/nikke/original/index/nikki_chars.json",
+        "web": "nikki/nikki_chars.json",
+        "remote": null
+      },
+      "assets": [
+        {
+          "local": "data/nikke/original/spine",
+          "remote": "nikki/spine_carved/",
+          "exists": true,
+          "files": 6396
+        },
+        {
+          "local": "data/nikke/original/audio",
+          "remote": "nikki/audio/",
+          "exists": true,
+          "files": 4334
+        }
+      ],
+      "audioLogic": {
+        "local": "data/nikke/original/index/nikke-audio-logic.json",
+        "web": "nikki/audio-logic.json",
+        "remote": null
+      }
+    },
+    {
+      "key": "majsoul",
+      "index": {
+        "local": "sources/majsoul/index/characters.json",
+        "web": "majsoul/characters.json",
+        "remote": null
+      },
+      "assets": [
+        {
+          "local": "data/majsoul/assets_raw",
+          "remote": "majsoul/assets_raw/",
+          "exists": true,
+          "files": 5609
+        },
+        {
+          "local": "data/majsoul/web_illustrations",
+          "remote": "majsoul/web_illustrations/",
+          "exists": true,
+          "files": 466
+        }
+      ]
+    }
+  ],
+  "gallery": []
+}

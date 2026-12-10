@@ -1,0 +1,159 @@
+<!doctype html>
+<html data-site-ui="1" lang="zh-CN" data-accent="gold" data-gav-ui="clean">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>碧蓝航线 · ArtHub 互动立绘</title>
+<link rel="stylesheet" href="../../common/kit.css?v=dd26cfcbf3ab">
+<link rel="stylesheet" href="../../common/stage-ui.css?v=dd26cfcbf3ab">
+<link rel="stylesheet" href="../../common/library-ui.css?v=dd26cfcbf3ab">
+<link rel="stylesheet" href="../../common/visual.css?v=dd26cfcbf3ab">
+<link rel="stylesheet" href="../../common/interaction-viewer-shell.css?v=20261120-effect-speed-compact">
+<link rel="stylesheet" href="azurlane.css?v=20261116-dual-form">
+<link rel="stylesheet" href="../../common/site-ui.css?v=part-pick2"><script defer src="../../common/site-ui.js?v=20261122-framing-more"></script>
+  <script src="../../arthub-cos-config.js?v=20261127-portraits"></script>
+  <script src="../../arthub-cos.js?v=20261121-voice-completion"></script>
+</head>
+<body class="game-interaction-viewer azurlane-viewer">
+  <main class="stage" id="stage" aria-label="碧蓝航线动态立绘舞台">
+    <canvas id="canvas"></canvas>
+    <div id="interaction-hint" aria-hidden="true" hidden><span></span></div>
+    <div class="status" id="status" role="status">正在读取资源…</div>
+    <div class="hint" id="touch-hint">点击或拖动立绘互动 · 按住空格拖动画面 · Esc 关闭面板</div>
+  </main>
+  <div id="interaction-hint-nav" hidden>
+    <span id="interaction-hint-count"></span>
+    <button id="next-hint" type="button">下一处</button>
+  </div>
+
+  <nav class="rail" id="rail" aria-label="ArtHub 查看器导航">
+    <button id="railGrid" type="button" title="资源库 (G)" aria-label="资源库 (G)"></button>
+    <span class="rail-sep"></span>
+    <button id="btnPrev" type="button" title="上一个 (←)" aria-label="上一个 (←)"></button>
+    <button id="btnNext" type="button" title="下一个 (→)" aria-label="下一个 (→)"></button>
+    <button id="railThumb" class="rail-thumb" type="button" title="适应窗口 (F)" aria-label="适应窗口 (F)"><span>预览暂缺</span></button>
+    <span class="rail-sep"></span>
+    <button id="railStar" type="button" title="收藏 (S)" aria-label="收藏 (S)">☆</button>
+  </nav>
+
+  <div class="top-pill" id="topPill" aria-label="当前立绘信息">
+    <span class="game-top-name">碧蓝航线 · Live2D / Spine</span>
+    <strong id="active-name">正在读取立绘…</strong>
+    <small id="counts" class="game-top-meta">正在读取资源</small>
+  </div>
+
+  <div id="toolStrip" class="tool-strip" aria-label="舞台工具">
+    <div class="zoom-bar tool-zoom" aria-label="视图缩放">
+      <button id="zOut" type="button" title="缩小" aria-label="缩小" disabled></button>
+      <button id="zPct" class="zoom-pct" type="button" title="适应窗口" aria-label="适应窗口" disabled>100%</button>
+      <button id="zIn" type="button" title="放大" aria-label="放大" disabled></button>
+    </div>
+    <button id="btnAnimTab" type="button" title="动画、互动与声音" aria-label="动画、互动与声音" aria-expanded="false"></button>
+    <button id="btnSwitchForm" type="button" data-stage-primary title="切换形态" aria-label="切换形态" hidden disabled>切换形态</button>
+    <button id="btnStagePan" type="button" data-stage-primary title="开启立绘互动" aria-label="开启立绘互动" aria-pressed="false" hidden disabled></button>
+    <button id="fit" type="button" title="适应窗口">适应</button>
+  </div>
+
+  <footer class="playbar collapsed" id="playbar" aria-label="播放控制">
+    <button id="playbarToggle" class="playbar-toggle" type="button" aria-expanded="false" title="展开播放控制"></button>
+    <div class="playbar-controls">
+      <button id="pbPlay" class="ctl active" type="button" title="暂停" aria-label="暂停"></button>
+      <button id="pbStepB" class="ctl" type="button" title="后退 1 帧" aria-label="后退 1 帧">«</button>
+      <input id="pbRange" type="range" min="0" max="1000" value="0" aria-label="动画进度">
+      <button id="pbStepF" class="ctl" type="button" title="前进 1 帧" aria-label="前进 1 帧">»</button>
+      <span class="pb-time" id="pbTime">0.00 / 0.00s</span>
+      <button id="pbLoop" class="ctl active" type="button" title="循环" aria-label="循环" aria-pressed="true"></button>
+      <input id="pbSpeed" class="pb-speed" type="range" min="0.05" max="3" step="0.05" value="1" title="播放速度" aria-label="播放速度">
+      <span class="pb-speed-val" id="pbSpeedVal">1x</span>
+    </div>
+  </footer>
+
+  <div class="viewer-legacy-controls" hidden aria-hidden="true">
+    <select id="animation" disabled></select><button id="play" type="button" disabled>暂停</button><input type="checkbox" id="loop" checked>
+    <select id="speed"><option value="1" selected>1</option></select>
+  </div>
+  <div id="gridView" class="library-ui" aria-label="立绘资源库">
+    <div class="grid-head">
+      <a class="kit-home-action" href="../../index.html" aria-label="返回 ArtHub 首页" title="ArtHub 首页"></a>
+      <span class="grid-title">资源库</span>
+      <span class="grid-sub" id="gridSub"></span>
+      <div id="filterChips" aria-label="资源类型筛选">
+        <button class="filter-chip on" type="button" data-filter="all" aria-pressed="true">全部 <span class="n">502</span></button>
+        <button class="filter-chip" type="button" data-filter="live2d" aria-pressed="false">Live2D <span class="n">262</span></button>
+        <button class="filter-chip" type="button" data-filter="spine" aria-pressed="false">Spine <span class="n">240</span></button>
+        <button class="filter-chip library-favorites" type="button" data-filter="favorite">☆ 收藏 <span class="n">0</span></button>
+        <select id="azurlaneSort" class="sort-sel" aria-label="排序方式">
+          <option value="name">名称</option>
+          <option value="type">类型</option>
+          <option value="default">默认顺序</option>
+        </select>
+        <button id="azurlaneSortDir" type="button" class="sort-dir-toggle" aria-label="当前升序，点击切换为降序" title="当前升序，点击切换为降序">↑</button>
+      </div>
+      <input id="gridSearch" class="kit-grid-search text-input" type="search" placeholder="搜索角色 / 皮肤 / 编号" aria-label="搜索动态立绘">
+      <button id="btnTheme" class="edit-btn" type="button" title="打开主题调色板" aria-label="打开主题调色板">◐</button>
+      <a class="grid-sponsor" href="https://afdian.com/a/talors" target="_blank" rel="noopener noreferrer" title="支持 ArtHub 项目维护">爱发电</a>
+      <button id="gridClose" class="ctl" type="button">返回舞台</button>
+    </div>
+    <div class="thumb-grid" id="thumbGrid"></div>
+    <nav id="gridPagination" class="grid-pagination" aria-label="资源库分页"></nav>
+  </div>
+
+  <aside id="floatPanel" aria-label="立绘互动面板">
+    <div class="rp-panel-head">
+      <div class="rp-tabs" role="tablist" aria-label="互动面板分类">
+        <button class="on" type="button" data-panel-tab="anim" aria-selected="true">动画</button>
+        <button type="button" data-panel-tab="interaction" aria-selected="false" hidden>互动</button>
+        <button type="button" data-panel-tab="voice" aria-selected="false">声音</button>
+      </div>
+      <button class="rp-panel-close" id="panel-close" type="button" title="关闭面板" aria-label="关闭面板">×</button>
+    </div>
+        <div class="rp-page on" data-panel-page="anim">
+      <div class="row"><input id="animFilter" class="text-input" type="search" placeholder="过滤动画名" aria-label="过滤动画名"></div>
+      <div id="animList" class="anim-list"></div>
+    </div>
+    <div class="rp-page" data-panel-page="interaction">
+      <div id="interaction-panel" class="interaction-content">
+        <p id="interaction-note" class="interaction-help">点按角色试试。部分皮肤还支持拖动或长按。</p>
+        <div hidden><select id="pointer-mode" aria-label="互动输入模式"><option value="pan">拖动画面</option><option value="interact">模型互动</option></select></div>
+        <div class="interaction-actions"><button id="show-hint" type="button" aria-pressed="false" disabled>互动提示</button><button id="btnNextAnimation" class="next-animation" type="button" title="浏览下一动作" aria-label="下一步" disabled>下一步</button></div>
+        <details class="section" id="interaction-more">
+          <summary aria-label="更多互动设置" title="更多互动设置">更多设置</summary>
+          <div class="interaction-options-grid">
+            <button id="reset-state" type="button" disabled>重置互动</button>
+            <button id="refit-interaction" type="button" title="切换场景后看不全时，重新适应画面">适应画面</button>
+            <button id="interaction-voice" type="button" hidden>试听台词</button>
+            <button id="exit-interaction" type="button">退出互动</button>
+            <label class="interaction-hotspots" id="fixed-view-setting" hidden><input id="fixed-view" type="checkbox" checked>固定互动视图</label>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="rp-page" data-panel-page="voice">
+      <div class="interaction-content">
+        <h2>当前皮肤台词</h2>
+        <button id="sound" type="button" aria-label="切换声音">声音：开</button>
+        <label for="voice">选择台词</label>
+        <select id="voice" aria-label="选择台词"></select>
+        <div class="voice-actions"><button id="voice-play" type="button">播放台词</button><button id="voice-stop" type="button">停止</button></div>
+        <p id="voice-status" role="status">点击立绘或播放按钮启用声音</p>
+        <p id="dialogue"></p>
+      </div>
+    </div>
+  </aside>
+
+  <script src="../../common/asset-display-overrides.js?v=dd26cfcbf3ab"></script>
+  <script src="../../common/kit.js?v=part-pick2"></script>
+  <script src="../../common/asset-loader.js?v=20261122-reviewed-frames"></script>
+  <script src="../../common/stage-ui.js?v=20261122-framing-fixes"></script>
+  <script src="../../common/library-ui.js?v=dd26cfcbf3ab"></script>
+  <script src="../../common/interaction-viewer-tools.js?v=part-pick2"></script>
+  <script src="../../common/interaction-viewer-ui.js?v=20261120-effect-speed-compact"></script>
+  <script src="vendor/spine-player.js"></script>
+  <script src="vendor/live2d/live2dcubismcore.min.js"></script>
+  <script src="vendor/live2d/pixi-6.5.10.min.js"></script>
+  <script src="vendor/live2d/cubism4-0.4.0.min.js"></script>
+  <script type="module" src="viewer.mjs?v=20261127-portraits"></script>
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b9330a2dab31499f9b5d43b29554302c"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
