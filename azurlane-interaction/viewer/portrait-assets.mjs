@@ -152,6 +152,7 @@ export async function loadPortraitSpineAssets(ns,context,layers,options={}) {
     });
     const results=await Promise.allSettled(workers),failed=results.find(r=>r.status==='rejected');if(failed)throw failed.reason;
     if(signal.aborted)throw signal.reason||abortError();
+    if(ns.Physics){const atlas=new ns.TextureAtlas(text);for(const p of atlas.pages){const name=p.name;const t=(()=>{const texture=new ns.webgl.GLTexture(context,images.get(name));textures.add(texture);return texture;})();if(t)p.setTexture(t);}return atlas;}
     return new ns.TextureAtlas(text,name=>{const texture=new ns.webgl.GLTexture(context,images.get(name));textures.add(texture);return texture;});
    })();
    const results=await Promise.allSettled([atlasJob,binaryJob].map(job=>job.catch(error=>{controller.abort(error);throw error;}))),failed=results.find(r=>r.status==='rejected');if(failed)throw failed.reason;

@@ -7,6 +7,7 @@ const rules = {
  baifeng: { surrounds:['bj_fw1'] },
  kubo_2: { surrounds:['ArtMesh277','ArtMesh278','ArtMesh279','ArtMesh280'] },
  nengdai_2: { surrounds:['ArtMesh91','ArtMesh97','ArtMesh98','ArtMesh99'] },
+ nuomandi_2: { surrounds:['jiezhihuan10', 'jiezhihuan11', 'jiezhihuan12', 'jiezhihuan13', 'jiezhihuan14', 'jiezhihuan15', 'jiezhihuan16', 'jiezhihuan17', 'jiezhihuan18', 'jiezhihuan19', 'jiezhihuan20', 'jiezhihuan22', 'jiezhihuan23', 'jiezhihuan24', 'jiezhihuan25', 'jiezhihuan26', 'jiezhihuan27', 'jiezhihuan28', 'jiezhihuan6', 'jiezhihuan7', 'jiezhihuan8', 'jiezhihuan9'] },
 };
 export const portraitSurroundNames=id=>new Set(rules[id]?.surrounds||[]);
 const frame = (minX, minY, maxX, maxY) => Object.freeze({ minX, minY, maxX, maxY });

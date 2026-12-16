@@ -1356,7 +1356,95 @@ async function live2dPortrait(model,generation){
 }
 // Texture density is measured in the authored setup pose. A 0.5-scale
 // character needs two output pixels per scene unit to retain its atlas detail.
-function portraitPngDensity(layers) {
+let spine43RuntimePromise;
+async function loadSpine43Runtime() {
+ return (spine43RuntimePromise ||= (async () => {
+  const prev = window.spine;
+  try {
+   await new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = './vendor/spine-webgl-4.3.js';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Spine 4.3 运行时加载失败'));
+    document.head.appendChild(s);
+   });
+   const rt = window.spine;
+   if (rt && !rt.webgl) rt.webgl = rt;
+   if (rt?.Skeleton?.prototype) {
+    const sp = rt.Skeleton.prototype;
+    if (!sp.setToSetupPose && sp.setupPose) sp.setToSetupPose = sp.setupPose;
+    if (!sp.setSlotsToSetupPose && sp.setupPoseSlots) sp.setSlotsToSetupPose = sp.setupPoseSlots;
+    if (!sp.setBonesToSetupPose && sp.setupPoseBones) sp.setBonesToSetupPose = sp.setupPoseBones;
+    if (!sp._patched43UWT && sp.updateWorldTransform) {
+     const origUWT = sp.updateWorldTransform;
+     sp.updateWorldTransform = function(physics) {
+      return origUWT.call(this, physics === undefined ? rt.Physics.update : physics);
+     };
+     sp._patched43UWT = true;
+    }
+   }
+   if (rt?.Slot?.prototype && !Object.getOwnPropertyDescriptor(rt.Slot.prototype, 'attachment')) {
+    Object.defineProperty(rt.Slot.prototype, 'attachment', {
+     get() { return (this.appliedPose || this.pose)?.attachment ?? null; },
+     set(v) { (this.pose || this.appliedPose)?.setAttachment?.(v); },
+     configurable: true,
+    });
+   }
+   if (rt?.Slot?.prototype && !Object.getOwnPropertyDescriptor(rt.Slot.prototype, 'color')) {
+    Object.defineProperty(rt.Slot.prototype, 'color', {
+     get() { return (this.appliedPose || this.pose)?.color; },
+     configurable: true,
+    });
+   }
+   if (rt?.Bone?.prototype) {
+    for (const prop of ['x', 'y', 'rotation', 'scaleX', 'scaleY', 'shearX', 'shearY', 'worldX', 'worldY']) {
+     if (!Object.getOwnPropertyDescriptor(rt.Bone.prototype, prop)) {
+      Object.defineProperty(rt.Bone.prototype, prop, {
+       get() { return (this.appliedPose || this.pose)?.[prop] ?? 0; },
+       set(v) { const p = this.pose || this.appliedPose; if (p) p[prop] = v; },
+       configurable: true,
+      });
+     }
+    }
+   }
+   if (rt?.AnimationState?.prototype && !rt.AnimationState.prototype.getCurrent) {
+    rt.AnimationState.prototype.getCurrent = function(trackIndex) {
+     return this.tracks?.[trackIndex] ?? null;
+    };
+   }
+   if (rt?.DrawOrder?.prototype && !rt.DrawOrder.prototype[Symbol.iterator]) {
+    rt.DrawOrder.prototype[Symbol.iterator] = function() {
+     const arr = (this.appliedPose || this.pose)?.drawOrder || [];
+     return arr[Symbol.iterator]();
+    };
+   }
+   if (rt?.SceneRenderer?.prototype && !rt.SceneRenderer.prototype._patched43Draw) {
+    const origDraw = rt.SceneRenderer.prototype.drawSkeleton;
+    rt.SceneRenderer.prototype.drawSkeleton = function(skeleton, arg1, arg2, arg3) {
+     if (typeof arg1 === 'boolean') {
+      if (this.skeletonRenderer) this.skeletonRenderer.premultipliedAlpha = arg1;
+      return origDraw.call(this, skeleton);
+     }
+     return origDraw.call(this, skeleton, arg1, arg2, arg3);
+    };
+    rt.SceneRenderer.prototype._patched43Draw = true;
+   }
+   return rt;
+  } finally {
+   window.spine = prev;
+  }
+ })());
+}
+function computeRegionVertices(rt, attachment, slot, out) {
+ if (rt?.Physics) attachment.computeWorldVertices(slot, attachment.getOffsets(slot.appliedPose || slot.pose), out, 0, 2);
+ else attachment.computeWorldVertices(slot.bone, out, 0, 2);
+}
+function computeMeshVertices(rt, attachment, slot, out) {
+ if (rt?.Physics) attachment.computeWorldVertices(slot.skeleton, slot, 0, attachment.worldVerticesLength, out, 0, 2);
+ else attachment.computeWorldVertices(slot, 0, attachment.worldVerticesLength, out, 0, 2);
+}
+
+function portraitPngDensity(layers, spine = window.spine) {
  const samples = [];
  const twiceArea = (v,a,b,c) => Math.abs((v[b]-v[a])*(v[c+1]-v[a+1]) - (v[b+1]-v[a+1])*(v[c]-v[a]));
  for (const layer of layers) {
@@ -1372,8 +1460,8 @@ function portraitPngDensity(layers) {
    const mesh = art instanceof spine.MeshAttachment;
    if (!mesh && !(art instanceof spine.RegionAttachment)) continue;
    const points = new Float32Array(mesh ? art.worldVerticesLength : 8);
-   if (mesh) art.computeWorldVertices(slot, 0, points.length, points, 0, 2);
-   else art.computeWorldVertices(slot.bone, points, 0, 2);
+   if (mesh) computeMeshVertices(spine, art, slot, points);
+   else computeRegionVertices(spine, art, slot, points);
    const triangles = mesh ? art.triangles : [0, 1, 2, 0, 2, 3];
    let sceneArea = 0, uvArea = 0;
    for (let i = 0; i < triangles.length; i += 3) {
@@ -1406,6 +1494,8 @@ async function spinePortrait(model,generation){
  const context=new spine.webgl.ManagedWebGLRenderingContext(canvas,{alpha:true,antialias:true,preserveDrawingBuffer:true}),gl=context.gl,scene=new spine.webgl.SceneRenderer(canvas,context,true);let assets;
  const dispose=()=>{try{assets?.dispose();scene.dispose();gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}};
  for(const spec of model.layers){spec.skelUrl=BASE+'/assets/spinepainting/'+enc(spec.folder+spec.skeleton);spec.atlasUrl=BASE+'/assets/spinepainting/'+enc(spec.atlas);}
+ const use43 = String(model.spineVersion || '').startsWith('4.3') || (model.layers || []).some(l => String(l.spineVersion || '').startsWith('4.3'));
+ const spine = use43 ? await loadSpine43Runtime() : window.spine;
  try{assets=await loadPortraitSpineAssets(spine,context,model.layers,{base:BASE+'/assets/spinepainting/',signal:loadAbort.signal,onProgress:text=>{if(generation===loadGeneration){$('status').textContent=text;loadingPreview.progress(generation,text);}},onTransport:(file,kind)=>{if(generation===loadGeneration)(evidence.loadTransports||={})[file]=kind;}});}catch(e){dispose();throw e;}
  if(generation!==loadGeneration){dispose();return null;}
  let layers;
@@ -1508,8 +1598,8 @@ async function spinePortrait(model,generation){
  const baseStageFrame = authoredFrame || defaultPortraitStageFrame(model.id) || aperture?.fallback;
  let stageFrameCrop = authoredSpineFrame(model.id, model.defaultAnimation) || baseStageFrame;
  const rectangles=[];
- if (!authoredFrame) for(const l of layers)for(const slot of l.skeleton.drawOrder){const a=slot.attachment;let vertices;if(a instanceof spine.RegionAttachment){vertices=new Float32Array(8);a.computeWorldVertices(slot.bone,vertices,0,2);}else if(a instanceof spine.MeshAttachment){vertices=new Float32Array(a.worldVerticesLength);a.computeWorldVertices(slot,0,a.worldVerticesLength,vertices,0,2);}if(!vertices?.length)continue;let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(let i=0;i<vertices.length;i+=2){minX=Math.min(minX,vertices[i]);maxX=Math.max(maxX,vertices[i]);minY=Math.min(minY,vertices[i+1]);maxY=Math.max(maxY,vertices[i+1]);}rectangles.push({name:slot.data.name,bounds:[minX,minY,maxX,maxY]});}
- const framing = baseStageFrame ? { bounds: stageBoundsForFrame(baseStageFrame), excluded: [] } : fitSceneBounds(rectangles);
+ if (!authoredFrame) for(const l of layers)for(const slot of l.skeleton.drawOrder){const a=slot.attachment;let vertices;if(a instanceof spine.RegionAttachment){vertices=new Float32Array(8);computeRegionVertices(spine,a,slot,vertices);}else if(a instanceof spine.MeshAttachment){vertices=new Float32Array(a.worldVerticesLength);computeMeshVertices(spine,a,slot,vertices);}if(!vertices?.length)continue;let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(let i=0;i<vertices.length;i+=2){minX=Math.min(minX,vertices[i]);maxX=Math.max(maxX,vertices[i]);minY=Math.min(minY,vertices[i+1]);maxY=Math.max(maxY,vertices[i+1]);}rectangles.push({name:slot.data.name,bounds:[minX,minY,maxX,maxY]});}
+ const framing = baseStageFrame ? { bounds: stageBoundsForFrame(baseStageFrame), excluded: [] } : (model.id === 'daofeng_8' ? (() => { const f = fitSceneBounds(rectangles); return { ...f, bounds: { ...f.bounds, y: f.bounds.y + f.bounds.height * 0.64, height: f.bounds.height * 1.18 } }; })() : fitSceneBounds(rectangles));
  let bounds=stageFrameCrop?stageBoundsForFrame(stageFrameCrop):framing.bounds;evidence.bounds=bounds;evidence.offscreenLayers=framing.excluded;const maxBuffer=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
  const project=(x,y)=>{const p=api.world(0,0),q=api.world(stage.clientWidth,stage.clientHeight);return {x:(x-p.x)/(q.x-p.x)*stage.clientWidth,y:(y-p.y)/(q.y-p.y)*stage.clientHeight};};
  editor=window.createInteractionSpineEditor({layers,ns:spine,project,unproject:api.world});
@@ -1550,7 +1640,7 @@ async function spinePortrait(model,generation){
    }) : layers;
    const slot = levelLayers.flatMap(layer => layer.skeleton.slots).find(slot => slot.data.name === name && slot.attachment instanceof spine.RegionAttachment);
    if (slot) {
-    const vertices = new Float32Array(8); slot.attachment.computeWorldVertices(slot.bone,vertices,0,2);
+    const vertices = new Float32Array(8); computeRegionVertices(spine, slot.attachment, slot, vertices);
     let rotation = Math.atan2(vertices[7]-vertices[1],vertices[6]-vertices[0]);
     // Mirrored attachments reverse the edge, not the intended camera orientation.
     if (rotation > Math.PI/2) rotation -= Math.PI;
@@ -1581,7 +1671,7 @@ async function spinePortrait(model,generation){
     }
    }
   }
-  if (!format || format === 'png') session.pngPixelsPerUnit = pngPixelsPerUnit ??= portraitPngDensity(layers);
+  if (!format || format === 'png') session.pngPixelsPerUnit = pngPixelsPerUnit ??= portraitPngDensity(layers, spine);
   if (levelFrame || exportFrame) session.fixedFrame = levelFrame || exportFrame;
   else if (!original) {
    const frame = spinePortraitFrameBounds(model.id, layers, spine, hidden);
