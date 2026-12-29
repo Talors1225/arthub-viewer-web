@@ -7,16 +7,73 @@ const rules = {
  baifeng: { surrounds:['bj_fw1'] },
  kubo_2: { surrounds:['ArtMesh277','ArtMesh278','ArtMesh279','ArtMesh280'] },
  nengdai_2: { surrounds:['ArtMesh91','ArtMesh97','ArtMesh98','ArtMesh99'] },
+ aerbien_5: { surrounds:['ArtMesh591'] },
+ kongxiang_2: { surrounds:['ArtMesh490','ArtMesh494','ArtMesh601'] },
+ yunxian_3: { surrounds:['ArtMesh590'] },
+ aersasi_4: { surrounds:['ArtMesh811','ArtMesh812','ArtMesh830','ArtMesh797','ArtMesh796','ArtMesh591','ArtMesh590','ArtMesh855'] },
+ makesi_2: { surrounds:['ArtMesh1120','ArtMesh431','ArtMesh851','ArtMesh852','ArtMesh853','ArtMesh434'] },
+ waerpalaisuo_3: { surrounds:['UI_2','ArtMesh1146','ArtMesh1171','ArtMesh716','ArtMesh893','ArtMesh577','ArtMesh1174'] },
  nuomandi_2: { surrounds:['jiezhihuan10', 'jiezhihuan11', 'jiezhihuan12', 'jiezhihuan13', 'jiezhihuan14', 'jiezhihuan15', 'jiezhihuan16', 'jiezhihuan17', 'jiezhihuan18', 'jiezhihuan19', 'jiezhihuan20', 'jiezhihuan22', 'jiezhihuan23', 'jiezhihuan24', 'jiezhihuan25', 'jiezhihuan26', 'jiezhihuan27', 'jiezhihuan28', 'jiezhihuan6', 'jiezhihuan7', 'jiezhihuan8', 'jiezhihuan9'] },
 };
 export const portraitSurroundNames=id=>new Set(rules[id]?.surrounds||[]);
 const frame = (minX, minY, maxX, maxY) => Object.freeze({ minX, minY, maxX, maxY });
+
+// These separate plates mask the area outside the shot. Leave them out of
+// the uncropped view, where the artwork and effects behind them are visible.
+const originalViewMattes = new Map([
+  ['moluotuofu_2', ['ArtMesh680', 'ArtMesh681', 'ArtMesh682', 'ArtMesh683']],
+ ['jinjiang_2', ['ArtMesh343', 'ArtMesh344', 'ArtMesh345', 'ArtMesh346']],
+ ['baifeng_3', [
+  'ArtMesh280', 'ArtMesh281', 'ArtMesh282', 'ArtMesh283', 'ArtMesh822',
+  'ArtMesh616', 'ArtMesh617', 'ArtMesh618', 'ArtMesh619',
+ ]],
+ ['suweiaitongmeng_3', ['ArtMesh127', 'ArtMesh128', 'ArtMesh129', 'ArtMesh130']],
+ ['nabulesi_3', ['ArtMesh1235', 'ArtMesh1236', 'ArtMesh1237', 'ArtMesh1238']],
+ ['anninvwang_2', ['ArtMesh416', 'ArtMesh545', 'ArtMesh546']],
+ ['luyijiushi_4', ['ArtMesh650']],
+ ['guanghui_9', rules.guanghui_9.surrounds],
+ ['dafeng_4', rules.dafeng_4.surrounds],
+ ['bunao_3', ['MB_blackbgjuxing']],
+ ['shuixinghao_2', ['MB_blackbgjuxing']],
+ ['kubo_2', rules.kubo_2.surrounds],
+ ['nengdai_2', rules.nengdai_2.surrounds],
+ ['aogusite_4', ['ArtMesh1077']],
+ ['gaoxiong_7', ['ArtMesh531']],
+ ['gezi_2', ['ArtMesh354', 'ArtMesh395', 'ArtMesh396', 'ArtMesh581']],
+ ['jinluhao_3', ['ArtMesh877', 'ArtMesh876', 'ArtMesh875', 'ArtMesh874']],
+ ['kebensi_2', ['ArtMesh619']],
+ ['liekexingdunii_2', ['ArtMesh501']],
+ ['masaina_2', ['ArtMesh602']],
+ ['mingji_2', ['ArtMesh674']],
+ ['ougen_8', ['ArtMesh343', 'ArtMesh344', 'ArtMesh345', 'ArtMesh346']],
+ ['shi_2', ['ArtMesh229', 'ArtMesh231', 'ArtMesh226', 'ArtMesh222']],
+ ['shi_3', ['ArtMesh3']],
+ ['tiancheng_cv_3', ['MB_blackbgjuxing']],
+ ['u2501_2', ['ArtMesh3', 'ArtMesh932']],
+ ['wuzang_4', ['ArtMesh']],
+ ['xingdengbao_3', ['ArtMesh290', 'ArtMesh289', 'ArtMesh288', 'ArtMesh287']],
+ ['yuanchou_3', ['MB_blackbgjuxing', 'MB_blackbgjuxing2']],
+ ['yuekechengii_3', ['ArtMesh460', 'ArtMesh459', 'ArtMesh458', 'ArtMesh315']],
+ ['z13_2', ['ArtMesh2']],
+ ['sailimiye_2', ['ArtMesh578', 'ArtMesh779']],
+ ['aerbien_5', ['ArtMesh591']],
+ ['kongxiang_2', ['ArtMesh490', 'ArtMesh494', 'ArtMesh601']],
+ ['yunxian_3', ['ArtMesh590']],
+ ['aersasi_4', rules.aersasi_4.surrounds],
+ ['makesi_2', rules.makesi_2.surrounds],
+ ['waerpalaisuo_3', rules.waerpalaisuo_3.surrounds],
+ ['nuomandi_2', ['jiezhihuan10', 'jiezhihuan11', 'jiezhihuan12', 'jiezhihuan13', 'jiezhihuan14', 'jiezhihuan15', 'jiezhihuan16', 'jiezhihuan17', 'jiezhihuan18', 'jiezhihuan19', 'jiezhihuan20', 'jiezhihuan22', 'jiezhihuan23', 'jiezhihuan24', 'jiezhihuan25', 'jiezhihuan26', 'jiezhihuan27', 'jiezhihuan28', 'jiezhihuan6', 'jiezhihuan7', 'jiezhihuan8', 'jiezhihuan9']],
+]);
+export const authoredLive2DOriginalMattes = id => originalViewMattes.get(id) || [];
+
 // These original rigs place perimeter mattes far outside their Cubism stage.
 const originalStageMattes = new Map([
  ['luyijiushi_4', { drawable:'ArtMesh650' }],
+ ['aersasi_4', { drawable:'ArtMesh3' }],
+ ['makesi_2', { drawable:'ArtMesh1120' }],
+ ['waerpalaisuo_3', { drawable:'UI_2' }],
  ['anninvwang_2', { drawable:'ArtMesh545' }],
- // The converted rig's four fixed plates define an offset viewport. Leave a
- // small edge of the plates in the original view and draw its full effects.
+ // The converted rig's offset viewport keeps the camera stable in close-ups.
  ['nabulesi_3', { drawable:'ArtMesh1235', viewport:frame(-2130, -1100, 14610, 8770) }],
 ]);
 export function authoredLive2DOriginalCanvas(id, natural, hasDrawable) {
@@ -54,6 +111,11 @@ const lionBeachWindow = [
 const lionPhotoWindow = [
  ['ArtMesh287',2,3], ['ArtMesh288',2,3], ['ArtMesh243',2,3], ['ArtMesh244',2,3],
 ];
+const lionPhotoGridWindow = [
+ ['ArtMesh288',2,3], ['ArtMesh243',2,3], ['ArtMesh244',2,3], ['ArtMesh287',2,3],
+];
+const guamCockpitFrame = frame(1169, 1847, 8735, 6214);
+const mecklenburgSofaFrame = frame(199, 408, 7647, 4230);
 // The sky has support vertices inside its four outer corners. Follow those corners as the camera tilts.
 const mogadorSky = trackDrawable(frame(-3080, -2400, 11080, 7840), 'ArtMesh654', { corners: [1, 0, 2, 3], align: true });
 const mogadorSkyWithCard = trackDrawable(mogadorSky, mogadorSky.anchor.drawable, { ...mogadorSky.anchor, headroom: .32 });
@@ -79,6 +141,9 @@ const live2dFrames = new Map([
  ['nabulesi_3', frame(-2050, -1030, 14515, 8690)], // Inner scene, excluding the four fixed perimeter meshes.
  ['baerdimo_6', baltimoreScene], // Preserve the scene while fog drifts beyond its edges.
  ['shuixinghao_2', frame(0, 0, 8000, 5500)], // Authored canvas excludes the oversized MB_blackbgjuxing matte.
+ ['aersasi_4', frame(0, 0, 18751, 10881)], // Native Cubism stage canvas, excluding outer black mattes.
+ ['makesi_2', frame(0, 0, 10000, 7354)], // Native Cubism stage canvas, excluding 47k ArtMesh1120 matte & off-stage TouchIdle.
+ ['waerpalaisuo_3', frame(0, 0, 12160, 9000)], // Native Cubism stage canvas, excluding 40k UI_2 matte & off-stage TouchIdle.
  ['feiteliekaer_4', frame(0, 0, 9449, 5570)], // Authored camera canvas; off-canvas scene cards are not presentation bounds.
  ['jinjiang_2', frame(0, 0, 8000, 4712)],
  ['pulimaosi_3', plymouthWardWindow],
@@ -86,8 +151,11 @@ const live2dFrames = new Map([
  ['anninvwang_2', frame(-11, 272, 8047, 4868)],
  ['guanghui_9', frame(-5050, -3100, 15070, 10385)],
  ['wuqi_3', frame(370, 185, 9240, 5300)],
+ ['yunxian_3', frame(375, 297, 7819, 4388)], // Inner room rectangle when ArtMesh590 is hidden.
 ]);
 const live2dIdleFrames = new Map([
+ ['aersasi_2', frame(-4036, 1086, 13525, 10080)], // Trim the ragged brush border and slanted pool walls.
+ ['luyijiushi_4', frame(-780, 120, 7960, 5420)], // Keep the offstage light and outer matte hairlines out of idle refit & export.
  ['ankeleiqi_2', anchoragePool],
  ['aogusite_4', frame(39, 34, 9972, 5719)],
  ['dafeng_6', frame(-1900, 925, 9280, 7070)], // Inside the beach scene's picture frame.
@@ -137,6 +205,7 @@ const poolTableFront = frame(2770, 405, 12810, 8080);
 // The tiled floor moves with the overhead camera. Use it to keep that shot in frame.
 const poolTableOverhead = trackDrawable(live2dIdleFrames.get('dafeng_7'), 'jiezhihuan13');
 const live2dIdleVariants = new Map([
+ ['aersasi_2', groupedIdleFrames([[live2dIdleFrames.get('aersasi_2'), [2, 3, 5]]])],
  ['anninvwang_2', groupedIdleFrames([
   [frame(-22, 255, 8000, 4820), [1, 2, 4, 7]],
   [frame(-22, 255, 8000, 4860), [3]],
@@ -187,7 +256,7 @@ const closeBathFrame = frame(685, 625, 7350, 4490);
 const live2dIdleExportVariants = new Map([
  ['jinshi_2', new Map([
   ['idle1', live2dIdleExportFrames.get('jinshi_2')],
-  ['idle2', frame(90, 135, 7935, 5475)],
+  ['idle2', live2dIdleExportFrames.get('jinshi_2')],
   ['idle3', frame(-460, -225, 8565, 5945)],
   ['idle4', tiltedBathFrame],
   ['idle5', tiltedBathFrame],
@@ -211,7 +280,7 @@ const live2dIdleExportVariants = new Map([
 // Each group shares the same artwork window inside the surrounding matte.
 const reviewedIdleExportFrames = [
  ['aersasi_2', [
-  [frame(-4036, 1086, 13525, 10080), [5]],
+  [frame(-4036, 1086, 13525, 10080), [2, 3, 5]],
  ]],
  ['ankeleiqi_4', [
   [frame(-2160, -1983, 12164, 7631), [12]],
@@ -384,7 +453,12 @@ const reviewedIdleExportFrames = [
   [frame(1216, 526, 9681, 5492), [1]],
  ]],
  ['tiancheng_cv_2', [
+  [rotatedFrame(-2931, 3785, 15461, 15055, 25.20), [2]],
+  [rotatedFrame(-10638, 326, 23328, 20666, 25.56), [3]],
+  [rotatedFrame(-15589, -1363, 26095, 23598, 30.96), [4]],
   [rotatedFrame(-9383, 746, 22765, 19712, 24.78), [5]],
+  [rotatedFrame(-9294, 486, 23914, 20372, 23.57), [6]],
+  [rotatedFrame(-15436, -801, 26319, 24203, 31.56), [7]],
  ]],
  ['tiancheng_cv_3', [
   [amagiInsetScene, [2, 15]],
@@ -409,7 +483,7 @@ const reviewedIdleExportFrames = [
   [frame(36, 10, 9946, 5638), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 22, 24, 26, 28, 30, 32, 44, 45, 46]],
  ]],
  ['xingdengbao_3', [
-  [frame(1521, 739, 6458, 3603), [7, 8, 9, 10]],
+  [frame(1521, 945, 6458, 3395), [7, 8, 9, 10]],
  ]],
  ['xingdengbao_2', [
   [frame(200, 2550, 4050, 6040), [3]],
@@ -463,18 +537,28 @@ for (const [id, groups] of reviewedIdleExportFrames) {
  live2dIdleExportVariants.set(id, groupedIdleFrames(groups));
 }
 const spineFrames = new Map([
+ ['2b_2', frame(-2250, 8, 2250, 2650)], // Trim right-side foliage overhang (qj_2) past bj_1.
+ ['daofeng_8', frame(-2144, 8, 1990, 3264)], // Authored full illustration excluding 28795x17740 outer effect bloat.
+ ['daiduo_3', frame(-2344, -1077, 2043, 1317)], // Authored full widescreen scene.
+ ['yuekechengii_5', frame(-2415, -1580, 2454, 1560)], // Authored full scene.
   ['keliaopeitela_3', frame(-2344, -1407, 2169, 1218)],
- ['aimudeng_5', frame(-2341, -1400, 2384, 1398)],
- ['aluomangshi_2', frame(-3267, -47, 3267, 3659)],
+ ['qiaozhilaige_2', frame(-2133, -1326, 2114, 1198)], // Exact bj_5 scene; excludes stray petals (qj_huaban_2/3/4) out at x=3901, y=2269.
+ ['haixiao_3_doa', frame(-2634, 0, 2619, 3032)], // Inside the original sky sprite's edges.
+ ['aimudeng_5', frame(-2315, -1374, 2355, 1382)],
+ ['aluomangshi_2', frame(-3180, 17, 3180, 3558)],
  ['antu_3', frame(-2983, -2536, 3157, 1320)],
  ['haichou_2', frame(-937, 11, 941, 1106)],
  ['hu_2', frame(-1195, -643, 1055, 725)],
  ['kashan_2', frame(-2930, -215, 2555, 2861)], // Keep the window light inside the kitchen backdrop.
- ['maoxianhao_2', frame(-3026, -42, 3048, 3489)],
+ ['maoxianhao_2', frame(-2991, -7, 3013, 3454)],
+ ['mosike_2', frame(-1020, -6, 1034, 1256)], // Cleanly frame main backdrop bj.
  ['sikula_4', frame(-3120, -452, 2882, 3284)], // Keep the smoke within the full scene.
  ['suweiaitongmeng_4', frame(-2560, -55, 2570, 2920)],
  ['weikesibao_3', frame(-1104, -889, 1427, 542)],
+ ['xinuopu_2', frame(-2140, -1230, 2130, 1204)], // Inset inside BG to prevent red/edge bleed from protruding orbs.
+ ['yichui_7', frame(-2760, 4, 2746, 3206)], // Trim protruding wave/effect slots outside bj_1.
  ['yunlong_3', frame(-2126, -356, 2133, 2312)],
+ ['zhezhi_2', frame(-2500, -100, 2210, 2610)], // Trim protruding side bushes and palm fronds outside the beach rectangle.
 ]);
 // These three ASMR versions use the same scene coordinates as the base skins.
 for (const id of ['aimudeng_5', 'haichou_2', 'hu_2']) spineFrames.set(id + '_asmr', spineFrames.get(id));
@@ -493,7 +577,7 @@ const defaultStageFrames = new Map([
  ['ankeleiqi_3', frame(-3961, -5108, 25376, 10835)],
  ['banerwei_3', frame(-4006, -1139, 12443, 9807)],
  ['bawu_2', frame(-1668, -7, 1764, 2035)],
- ['beikaluolaina_3', frame(-1997, -685, 2014, 1925)],
+ ['beikaluolaina_3', frame(-1981, -661, 1990, 1903)],
  ['bulaimodun_5', frame(331, 310, 6302, 6537)],
  ['bunao_3', frame(-73, -8, 7742, 6163)],
  ['chuyue_2', frame(-3236, 554, 10864, 8271)],
@@ -550,7 +634,7 @@ export const defaultPortraitStageFrame = id => defaultStageFrames.get(id) || nul
 
 // These scenes have a defined picture window in every pose. Falling back to
 // all drawable bounds for idle2/etc includes giant matte or curtain geometry.
-const cleanSceneFrame = id => id === 'xinnong_6' ? live2dIdleFrames.get(id)
+const cleanSceneFrame = id => ['xinnong_6','shi_2'].includes(id) ? live2dIdleFrames.get(id)
  : ['zhangwu_2','baifeng_3'].includes(id) ? live2dIdleExportFrames.get(id) : null;
 const lionAlleyWindow = trackDrawable(frame(13, 4, 10591, 8778), 'ArtMesh3',
  { corners: [4, 7, 6, 5], whenVisible: true, aspect: 1.206 });
@@ -573,7 +657,7 @@ const clevelandOpening = edgeOpeningMatte(frame(320, -90, 8930, 8890),
 const yorktownRoom = frame(-2130, -1140, 16495, 9020);
 const goldenHindSceneWindow = frame(-2070, -940, 15760, 8798);
 const janusSceneWindow = frame(-1520, -816, 11094, 6285);
-const hindenburgScroll = frame(1410, 640, 6593, 3715);
+const hindenburgScroll = frame(1410, 890, 6593, 3465);
 // Use the reviewed picture area when a surrounding matte or effect dominates the preview.
 const live2dMotionStageFrames = new Map([
  ...['idle2', 'idle15', 'touch_idle31'].map(motion => ['tiancheng_cv_3:' + motion, amagiInsetScene]),
@@ -601,6 +685,9 @@ const live2dMotionStageFrames = new Map([
  ['yuekechengii_3:home', yorktownRoom],
  ['yuekechengii_3:change_in', yorktownRoom],
  ['z46_4:home', frame(760, -82, 7008, 5900)],
+ // The bottom of the matte moves during idle. Keep both clips within its
+ // smallest opening so the video does not expose a band of background.
+ ...['idle','idle1'].map(motion => ['bunao_3:' + motion, frame(118, 145, 7556, 5772)]),
  ['bunao_3:touch_idle15', frame(74, 117, 7601, 4354)],
  ...[29, 32, 35, 44].map(n => ['jinluhao_3:touch_idle' + n, goldenHindSceneWindow]),
  ...[27, 37, 38, 39, 44, 45, 46, 53, 55, 56, 57, 58].map(n => ['yanusi_7:touch_idle' + n, janusSceneWindow]),
@@ -650,7 +737,7 @@ const live2dMotionStageFrames = new Map([
  ['guandao_3:home', frame(1051, 1711, 8864, 6887)],
  ['edu_3:home', openingMatte(frame(100, -30, 8015, 5250), 'ArtMesh159', [5, 7, 6, 4])],
  ['pinghai_6:login', openingMatte(frame(590, -120, 5316, 5150), 'mask_black_16b11', [1, 3, 2, 0])],
- ['qianwei_2:home', frame(-1196, -508, 7316, 6098)],
+ ['qianwei_2:home', frame(-905, 150, 7150, 5480)],
  ['bulaimodun_4:home', openingMatte(frame(-1066, 67, 7134, 8254), 'mask_black_16b11', [1, 3, 2, 0])],
  // Separate the curtain transition from the tilted chair close-up.
  ['nabulesi_3:home', frame(-1600, -1030, 14515, 7600)],
@@ -673,6 +760,11 @@ const reviewedMatte = (drawable, corners, motions) =>
 const bookAndRoadWindow = Object.freeze({ reviewed:true, minOpacity:.93, edges:[
  ['jiezhihuan6',1,2], ['jiezhihuan9',1,2], ['jiezhihuan7',0,3], ['jiezhihuan8',0,3],
 ] });
+const baifengSceneWindow = { reviewed:true, edges:[
+ ['ArtMesh280',2,3], ['ArtMesh283',2,3], ['ArtMesh281',2,3], ['ArtMesh282',2,3],
+], inside:[{ keepOpening:true, edges:[
+ ['ArtMesh616',2,3], ['ArtMesh618',0,2], ['ArtMesh617',0,1], ['ArtMesh619',1,3],
+] }] };
 const live2dSceneApertures = new Map([
  ['benningdun_2', bookAndRoadWindow],
  ['chaijun_6', bookAndRoadWindow],
@@ -681,11 +773,9 @@ const live2dSceneApertures = new Map([
  ], alternate:{ edges:[
   ['ArtMesh791',1,2], ['ArtMesh789',1,2], ['ArtMesh793',0,3], ['ArtMesh790',0,3],
  ] } }],
- ['baifeng_3', { reviewed:true, edges:[
-  ['ArtMesh280',2,3], ['ArtMesh283',2,3], ['ArtMesh281',2,3], ['ArtMesh282',2,3],
- ], inside:[{ keepOpening:true, edges:[
-  ['ArtMesh616',2,3], ['ArtMesh618',0,2], ['ArtMesh617',0,1], ['ArtMesh619',1,3],
- ] }] }],
+ ['baifeng_3', { ...baifengSceneWindow, shots:[
+  { ...baifengSceneWindow, motions:/^(?:idle[2456]|touch_drag2)$/, inset:[.11,.06,.145,.04] },
+ ] }],
  ['beikaluolaina_2', { drawable:'MB_blackbgjuxing', corners:[4,5,6,7],
   motions:/^(?:home|effect|login)$/, minOpacity:.97, reviewed:true }],
  ['aierdeliqi_5', { drawable:'mask_black', corners:[7,6,5,4], motions:/^effect$/,
@@ -726,16 +816,29 @@ const live2dSceneApertures = new Map([
  ['zhenzhuhao_2', { edges:[['ArtMesh514',2,3],['ArtMesh512',0,2],['ArtMesh515',0,1],['ArtMesh513',1,3]],
    preserveAngle:true, reviewed:true }],
  ['luyijiushi_4', { drawable:'ArtMesh650', corners:[4,9,8,5],
-   minOpacity:.99, preserveAngle:true, reviewed:true }],
+   inset:[.006,.022,.006,.006], minOpacity:.99, preserveAngle:true, reviewed:true }],
  // Use the rectangular interior of these painted backdrops.
  ['qiye_9', { drawable:'tiankong', corners:[5,1,0,3], inset:[.018,.023,.018,.028], reviewed:true }],
  ['telafaerjia_2', { drawable:'tiankong', corners:[1,3,2,0], inset:[.085,.07,.091,.086], reviewed:true }],
  ['lafeier_2', { drawable:'ArtMesh192', corners:[1,3,2,0], inset:[.023,.101,.032,.079], reviewed:true }],
  ['shi_2', { edges:lionPhotoWindow, inside:[{edges:lionBeachWindow}], aspect:1.83,
   animationAspect:1.83, motions:/^touch_drag16$/, reviewed:true,
+  shots:[
+   { motions:/^idle1$/, edges:lionPhotoWindow, minOpacity:.88, inset:[.005,.005,.005,.005], reviewed:true },
+   { motions:/^idle10$/, edges:lionPhotoGridWindow, minOpacity:.88, inset:[.005,.005,.005,.005], reviewed:true },
+   { motions:/^(?:idle4|login|mail)$/, edges:lionTransitionCrop.anchor.edges, minOpacity:.88,
+    inset:[.003,.003,.003,.003], reviewed:true },
+  ],
   alternate:{ edges:lionBeachWindow, inside:[], preserveAngle:true, aspect:2, inset:[.12,.05,.12,.12] } }],
  ['zengkehaijunshangjiang_2', { drawable:'ArtMesh463', corners:[6,7,8,5],
-   minOpacity:.99, preserveAngle:true, reviewed:true }],
+   minOpacity:.99, preserveAngle:true, reviewed:true,
+   shots:[{ motions:/^idle(?:[12])?$/, fixedFrame:frame(0, 210, 8851, 7093) }] }],
+ ['aerbien_5', { drawable:'ArtMesh591', corners:[4,7,6,5],
+   inset:[.01,.015,.01,.01], minOpacity:.99, preserveAngle:true, reviewed:true }],
+ ['nuomandi_2', { fixedFrame:frame(0, 0, 9600, 5400), reviewed:true }],
+ ['kongxiang_2', { drawable:'ArtMesh490', corners:[4,5,6,7],
+   inset:[.008,.008,.008,.008], minOpacity:.99, preserveAngle:true, reviewed:true,
+   fallback:frame(-1192, -869, 13276, 7432) }],
  ['ankeleiqi_4', { drawable:'ArtMesh44', corners:[4,5,6,7],
    minOpacity:.99, preserveAngle:true, reviewed:true }],
  ['aogusite_4', { drawable:'ArtMesh1077', corners:[4,5,6,7],
@@ -761,19 +864,32 @@ const live2dSceneApertures = new Map([
  ['qisheng_2', reviewedMatte('ArtMesh363', [1,3,2,0], /^(?:home|touch_idle(?:5|6|12))$/)],
  // The photo board is the whole authored shot, including its wooden edge.
  ['wuqi_3', { ...reviewedMatte('ui_14', [1,3,2,0], /^idle11$/), includeCorners:true }],
- ['yunxian_3', reviewedMatte('ArtMesh590', [4,6,9,5], /^(?:login|touch_idle6)$/)],
+ ['yunxian_3', { drawable:'ArtMesh590', corners:[4,6,9,5], minOpacity:.99, preserveAngle:true, reviewed:true,
+  fallback:frame(375, 297, 7819, 4388) }],
+ ['tiancheng_cv_2', { reviewed:true, shots:[
+  { motions:/^idle1$/, fixedFrame:frame(2186, 1871, 17513, 10524) },
+  { motions:/^idle2$/, fixedFrame:rotatedFrame(-2931, 3785, 15461, 15055, 25.20) },
+  { motions:/^idle3$/, fixedFrame:rotatedFrame(-10638, 326, 23328, 20666, 25.56) },
+  { motions:/^idle4$/, fixedFrame:rotatedFrame(-15589, -1363, 26095, 23598, 30.96) },
+  { motions:/^idle5$/, fixedFrame:rotatedFrame(-9383, 746, 22765, 19712, 24.78) },
+  { motions:/^idle6$/, fixedFrame:rotatedFrame(-9294, 486, 23914, 20372, 23.57) },
+  { motions:/^idle7$/, fixedFrame:rotatedFrame(-15436, -801, 26319, 24203, 31.56) },
+ ] }],
  ['mingji_2', { drawable:'ArtMesh674', corners:[4,5,6,7] }],
  ['naximofu_2', { drawable:'ArtMesh301', corners:[9,8,7,4], fallback:frame(0,0,13500,8000) }],
  ['gaoxiong_7', { drawable:'ArtMesh531', corners:[4,5,6,7] }],
  ['sailimiye_2', { drawable:'ArtMesh779', corners:[0,1,2,3] }],
  ['wuzang_4', { drawable:'ArtMesh', corners:[4,5,6,7] }],
  ['shi_3', { drawable:'ArtMesh3', corners:[8,9,10,11] }],
- ['meikelunbao_2', { drawable:'ArtMesh444', corners:[4,6,9,5] }],
+ ['meikelunbao_2', { drawable:'ArtMesh444', corners:[4,6,9,5],
+   shots:[{ motions:/^idle(?:18|19|21)$/, fixedFrame:mecklenburgSofaFrame }] }],
  ['antu_2', { drawable:'ArtMesh408', corners:[4,5,6,7] }],
  ['z13_2', { drawable:'ArtMesh2', corners:[4,5,6,7] }],
- ['jinshi_2', { drawable:'ArtMesh24', corners:[4,5,6,7] }],
+ ['jinshi_2', { drawable:'ArtMesh24', corners:[4,5,6,7],
+   shots:[{ motions:/^idle[12]?$/, fixedFrame:live2dIdleExportFrames.get('jinshi_2') }] }],
  ['guandao_3', { drawable:'ArtMesh8', corners:[4,6,7,8],
-   fallback:frame(256,1387,9703,6755) }],
+   fallback:frame(256,1387,9703,6755),
+   shots:[{ motions:/^idle(?:10|11|17)$/, fixedFrame:guamCockpitFrame }] }],
  ['gangyishawa_3', { drawable:'ArtMesh408', corners:[4,5,6,7] }],
  ['guanghui_9', { drawable:'ArtMesh546', corners:[4,5,6,7] }],
  ['ougen_8', { edges:[['ArtMesh345',2,3],['ArtMesh343',0,2],['ArtMesh346',0,1],['ArtMesh344',1,3]],
@@ -853,6 +969,10 @@ export function authoredLive2DScreenEdges(id, motion) {
  // Keep the four screen bars available to aperture tracking. They only paint
  // the frame around the artwork, so skip them in the draw pass.
  if (id === 'yuekechengii_3') return yorktownScreenEdges;
+ if (motion === 'home' && id === 'guandao_2') return ['ArtMesh224'];
+ if (motion === 'home' && id === 'qianwei_2') return ['ArtMesh213', 'ArtMesh323', 'ArtMesh324', 'ArtMesh325'];
+ if (motion === 'login' && id === 'yibei_3') return dockEdge;
+ if (motion === 'touch_idle13' && id === 'siwanshi_3') return ['ArtMesh615'];
  // The same drawable is used as a moving shutter during Bremerton's home motion.
  if (id === 'bulaimodun_4' && motion === 'login') return ['mask_black_16b11'];
  if (id === 'shuixinghao_2' && motion === 'idle') return dockEdge;
@@ -861,7 +981,6 @@ export function authoredLive2DScreenEdges(id, motion) {
 
 // Game interface backdrops can paint over the standalone artwork.
 export function authoredLive2DInterfaceCovers(id, motion) {
- if (id === 'moluotuofu_2') return ['ArtMesh680', 'ArtMesh681', 'ArtMesh682', 'ArtMesh683'];
  if (id === 'mojiaduoer_4') return mogadorInteractionCovers;
  if (id === 'mingji_2') return pirateCarMatte;
  if (id === 'anninvwang_2') {
@@ -946,6 +1065,9 @@ const spineMotionStageFrames = new Map([
 ]);
 export const authoredSpineFrame = (id, motion) => spineMotionStageFrames.get(id + ':' + motion) || spineFrames.get(id) || null;
 const spineSceneApertures = new Map([
+ // The stable bj background defines the normal shot. The cloth and lighting
+ // extend past its edges and would otherwise enlarge the original export.
+ ['banerwei_4', { motions:/^normal$/, fallback:frame(-2209,-1245,2415,1388), useStageCanvasInOriginal:true }],
  ['yunlong_2', { slot:'wlk', corners:[8,9,6,7], fallback:frame(-1578,12,1634,2014), hideMatte:true }],
  // The four surround slots mask the idle city view. The outfit transition
  // also uses them to contain the fade, so keep them during the other actions.
@@ -954,7 +1076,31 @@ const spineSceneApertures = new Map([
  ['suweiaitongmeng_4', { slot:'bj_20', hideSlots:['1heidi', '1heidi4'],
    fallback:spineFrames.get('suweiaitongmeng_4'), useStageCanvasInOriginal:true }],
 ]);
-export const authoredSpineSceneAperture = id => spineSceneApertures.get(id) || null;
+const soyuzNormalAperture = {
+ ...spineSceneApertures.get('suweiaitongmeng_4'), inset:.038,
+ fallback:frame(-2492, 10, 2502, 2855),
+ hideSlots:['1heidi', '1heidi4', 'bj_3', '1heidi3'],
+};
+export const authoredSpineSceneAperture = (id, motion) =>
+ id === 'suweiaitongmeng_4' && motion === 'normal' ? soyuzNormalAperture : spineSceneApertures.get(id) || null;
+
+// In the original view, preserve the composition outside the game camera but
+// omit the verified perimeter slots from rendering and bounds measurement.
+const spineOriginalMattes = new Map([
+ ['aluomangshi_2', { hideSlots:['1heidi'] }],
+ ['antu_3', { hideSlots:['1heidi'] }],
+ ['beikaluolaina_3', { hideSlots:['heimu'] }],
+ ['haichou_2', { hideSlots:['heimu'] }],
+ ['haichou_2_asmr', { hideSlots:['heimu'] }],
+ ['maoxianhao_2', { hideSlots:['1heidi'] }],
+ ['suweiaitongmeng_4', { motions:/^normal$/, hideSlots:['bj_3', '1heidi3'] }],
+ ['weikesibao_3', { hideSlots:['hei'] }],
+ ['yunlong_3', spineSceneApertures.get('yunlong_3')],
+]);
+export function authoredSpineOriginalMatte(id, motion) {
+ const matte = spineOriginalMattes.get(id);
+ return matte && (!matte.motions || matte.motions.test(motion)) ? matte : null;
+}
 
 // The visible scene inside the game's matte defines the picture in every export format.
 const sceneExportCrops = new Map([
@@ -962,7 +1108,7 @@ const sceneExportCrops = new Map([
  ...['normal', 'login', 'change_out', 'touch_body', 'touch_head', 'touch_special', 'touch_special_2', 'touch_special_normal']
   .map(motion => ['mojiaduoer_5:' + motion, mogadorAircraft]),
  ['guandao_3:idle1', frame(273, 1489, 9616, 6725)],
- ['guandao_3:idle17', frame(273, 1289, 9685, 6364)],
+ ...[10, 11, 17].map(n => ['guandao_3:idle' + n, guamCockpitFrame]),
  ['guandao_3:idle2', frame(273, 1483, 9639, 6742)],
  ['guandao_3:idle3', frame(273, 1415, 9616, 6698)],
  ['antu_2:idle15', frame(-1099, 67, 12015, 7352)],
@@ -1154,6 +1300,11 @@ const sceneVideoCrops = new Map([
  ['z15_2:normal', frame(-2019, 35, 1975, 2500)],
  ['z52_2:normal', frame(-1750, -995, 1836, 1121)],
  ['zhaohe_4:normal', frame(-1486, 60, 1769, 1894)],
+ ['daofeng_8:normal', frame(-2144, 8, 1990, 3264)],
+ ['daofeng_8:normal_hx', frame(-2144, 8, 1990, 3264)],
+ ['daiduo_3:normal', frame(-2344, -1077, 2043, 1317)],
+ ['daiduo_3:normal_hx', frame(-2344, -1077, 2043, 1317)],
+ ['yuekechengii_5:normal', frame(-2415, -1580, 2454, 1560)],
 ]);
 export function authoredSceneExportCrop(id, motion, format) {
  const key = id + ':' + motion;

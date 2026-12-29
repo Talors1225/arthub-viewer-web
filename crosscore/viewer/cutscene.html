@@ -277,7 +277,7 @@
   body.immersive .immersive-exit:hover { opacity: 1; }
 </style>
 <link rel="stylesheet" href="../../common/site-ui.css?v=20261122-game-audio"><script defer src="../../common/site-ui.js?v=20261122-framing-more"></script>
-  <script src="../../arthub-cos-config.js?v=20261216-all"></script>
+  <script src="../../arthub-cos-config.js?v=20261229-6game-sync"></script>
   <script src="../../arthub-cos.js?v=20261121-voice-completion"></script>
 </head>
 <body class="crosscore-viewer">
@@ -415,7 +415,7 @@
 <script src="../../common/portrait-audio.js?v=2301-tap"></script>
 <script src="../../common/stage-ui.js?v=20261122-reviewed-frames"></script>
 <script src="../../common/library-ui.js?v=20261104-unified-final"></script>
-<script src="scene-framing.js?v=20261121-framing-modes"></script>
+<script src="scene-framing.js?v=20261229-6game-sync"></script>
 <script>
 
 (() => {
@@ -1819,7 +1819,7 @@
         }
         syncTimeline();
       },
-      indexURL: new URL('../audio-logic.json?v=20261121-voice-completion', location.href).href,
+      indexURL: new URL('../audio-logic.json?v=20261229-6game-sync', location.href).href,
       snapshot: () => {
         const track = getTrack();
         if (!cut || !cur || !track) return null;
@@ -2522,7 +2522,7 @@
 
   // ---------- 数据加载 ----------
   async function loadChars() {
-    const thumbnails = K.fetchJSON(K.thumbnailURL('../../thumbs/index.json?v=20261127-portraits')).then(td => {
+    const thumbnails = K.fetchJSON(K.thumbnailURL('../../thumbs/index.json?v=20261229-6game-sync')).then(td => {
       webThumbs = td.items || {};
       if (routeSource === 'crosscore' && cur) {
         const variant = cur.cutscenes[Number(variantSel.value)] || cur.cutscenes[0];
@@ -2926,7 +2926,7 @@
     // Other runtime versions load only when a selected model needs them.
     // bd2mod 分类: 预载原版索引供"⇋ 原版对比"配对
     if (routeSource === 'bd2mod') {
-      fetch('../../crosscore/crosscore_chars.json?v=20261127-portraits').then(r => (r.ok ? r.json() : null)).then(d => {
+      fetch('../../crosscore/crosscore_chars.json?v=20261229-6game-sync').then(r => (r.ok ? r.json() : null)).then(d => {
         if (!d || !d.characters) return;
         origByNum = {};
         for (const o of d.characters) origByNum[o.id] = o;

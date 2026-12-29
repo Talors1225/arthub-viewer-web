@@ -9,6 +9,21 @@
     ['30300_skin_Bluebuck03c.json', { minX: -2890, minY: -1740, maxX: 2740, maxY: 1690 }], // background_108
     ['40230_skin_Scorching03b.json', { minX: -1930, minY: -1250, maxX: 1980, maxY: 1070 }], // tx_heiping2
     ['20030_skin_Pyrock03b.json', { minX: -2470, minY: -1740, maxX: 2860, maxY: 1430 }], // AAAkuang
+    ['30490_skin_MareeRouge06a.json', { minX: -4360, minY: 0, maxX: 4333, maxY: 4375 }], // bg / bgbc_11
+    ['30490_skin_MareeRouge06b.json', { minX: -4047, minY: -364, maxX: 3972, maxY: 4231 }], // BG_1 + legs
+    ['30490_skin_MareeRouge06b_ASMR.json', { minX: -4047, minY: -364, maxX: 3972, maxY: 4231 }], // BG_1 + legs
+    ['50040_skin_SilverFeather04.json', { minX: -2600, minY: -2046, maxX: 2651, maxY: 2045 }], // bj_145 (click2/click6/in stay in camera)
+    ['50041_skin_SilverFeather04.json', { minX: -2899, minY: -2198, maxX: 2825, maxY: 1925 }], // room camera (click3/6/10/12/in stay in camera)
+    ['78030_skin_CrimsonEyes03a.json', { minX: -3463, minY: 6, maxX: 3451, maxY: 4107 }], // B_BG_z
+    ['78030_skin_CrimsonEyes03b.json', { minX: -3597, minY: -225, maxX: 3588, maxY: 4076 }], // bg5
+    ['78030_skin_CrimsonEyes03b_ASMR.json', { minX: -3597, minY: -225, maxX: 3588, maxY: 4076 }], // bg5
+    ['78040_skin_Halo03a.json', { minX: -1704, minY: -341, maxX: 1762, maxY: 1558 }], // bg_background_3
+    ['10220_skin_Garnet04.json', { minX: -2580, minY: -1480, maxX: 2580, maxY: 1480 }], // inscribed interior of bg panorama
+    ['CG0088_WakeUpFromADreamA.json', { minX: -2256, minY: -1241, maxX: 2584, maxY: 1483 }], // mengzhongxinlai_a_bh5 (16:9, strip 5 TX_BG_black/heiping)
+    ['CG0088_WakeUpFromADreamB.json', { minX: -2256, minY: -1247, maxX: 2584, maxY: 1489 }], // mengzhongxinlai_b_hopd4 (16:9, strip 5 TX_BG_black/heiping)
+    ['CG0091_Arrogance.json', { minX: -1990, minY: 15, maxX: 2055, maxY: 2635 }], // ckf_bg
+    ['CG0092_WideAwake.json', { minX: -1930, minY: -1099, maxX: 1930, maxY: 1099 }], // backgroud1
+    ['CG098_GameOfDelight_ASMR.json', { minX: -941, minY: 78, maxX: 941, maxY: 1063 }], // background, trim leg cutout & bottom bar
   ]);
   const tyrfingSceneShots = [
     'click5', 'click6', 'click7', 'click8_1', 'click8_2', 'click8_Switch',
@@ -18,6 +33,17 @@
   // These actions move artwork or a transition across the interaction camera.
   // Preserve the camera composition instead of fitting the union of that motion.
   const actionFrames = new Map([
+    ['30500_skin_KunlunSP04a.json', {
+      actions: ['idle2', 'click7', 'click8'],
+      // These three actions use the same room and a stationary camera offset.
+      // Project the idle1 window through that camera so the background lines up.
+      frame: { minX: -1246.176, minY: -1254.978, maxX: 1267.104, maxY: 1674.102 },
+      shots: new Map([['idle1', { minX: -1350, minY: -1660, maxX: 1370, maxY: 1510 }]]),
+    }],
+    ['70030_skin_Poseidon05.json', {
+      actions: ['idle1', 'idle2'], // Same room; an element above the set expands idle2's automatic fit.
+      frame: { minX: -3155, minY: -2112, maxX: 3167, maxY: 2013 },
+    }],
     ['60310_skin_Tizona04b.json', {
       actions: ['click6', 'idle2', 'idle3', 'click7_1', 'click7_2', 'click8', 'click9', 'click10', 'click12'],
       frame: { minX: -1350, minY: -1050, maxX: 1130, maxY: 850 },
@@ -405,17 +431,57 @@
   ]);
 
   const wideEdge = { TX_BG_black10: ['TX_BG_black10', 'TX_BG_black11', 'TX_BG_black12', 'TX_BG_black13'] };
-  const frameMattes = new Map([
+  // Kunlun's first five interactions use the idle1 leg pose and omit the
+  // visibility key that hides idle2's alternate calf. Drawing both leaves a seam.
+  const kunlunIdle1Layers = { ...wideEdge, leg_L_33: ['leg_L_33'] };
+  // Naglering05 click5 attaches leg_R_01/03 but omits the visibility keys that
+  // hide the setup-pose alternate legs (leg_b_*), leaving an extra leg drawn.
+  const nagleringClick5Layers = {
+    leg_b_L_01: ['leg_b_L_01'],
+    leg_b_R_02: ['leg_b_R_02'],
+    leg_b_R_01: ['leg_b_R_01'],
+  };
+  const machairodusMatte = { DQ_KKbb: ['DQ_KKbb'] };
+  const perimeterMattes = new Map([
+    ['10330_skin_KusanagiSP03.json', wideEdge],
+    ['10331_skin_KusanagiSP03.json', wideEdge],
     ['20030_skin_Pyrock03b.json', { AAAkuang: ['AAAkuang'] }],
     ['20110_skin_Arpeggio07.json', { box: ['box'], box2: ['box2'] }],
     ['20140_skin_Capriccio04b.json', { tx_heiping4: ['tx_heiping4'] }],
-    ['30180_skin_Machairodus05b.json', { bgkuang1: ['bgkuang1'], bgkuang2: ['bgkuang2'] }],
+    ['30180_skin_Machairodus05b.json', machairodusMatte],
     ['30300_skin_Bluebuck03c.json', wideEdge],
+    ['30500_skin_KunlunSP04a.json', wideEdge],
+    ['30500_skin_KunlunSP04b.json', wideEdge],
     ['40230_skin_Scorching03b.json', { tx_heiping2: ['tx_heiping2'] }],
+    ['70400_skin_LycorisRadiata03b.json', { heikuang: ['heikuang'] }],
+    ['70440_skin_Sunrise04.json', wideEdge],
+    ['70450_skin_Midnight04.json', wideEdge],
+    ['CG0085_TwinStarAttendantsB.json', { tx_heiping2: ['tx_heiping2'] }],
+    ['30490_skin_MareeRouge06a.json', { TX_BG_black10: ['TX_BG_black10', 'TX_BG_black11', 'TX_BG_black12', 'TX_BG_black14'] }],
+    ['30490_skin_MareeRouge06b.json', { TX_BG_black10: ['TX_BG_black14', 'TX_BG_black15', 'TX_BG_black16', 'TX_BG_black17', 'TX_BG_black18'], tx_heiping1: ['tx_heiping1', 'tx_heiping2'], tx_heiping3: ['tx_heiping3'] }],
+    ['30490_skin_MareeRouge06b_ASMR.json', { TX_BG_black10: ['TX_BG_black14', 'TX_BG_black15', 'TX_BG_black16', 'TX_BG_black17'], tx_heiping1: ['tx_heiping1'], tx_heiping3: ['tx_heiping3'] }],
+    ['30490_skin_MareeRouge06c.json', { tx_heiping5: ['tx_heiping5'] }],
+    ['30490_skin_MareeRouge06d.json', { tx_heiping5: ['tx_heiping5'] }],
+    ['70010_skin_Zeus05.json', wideEdge],
+    ['70410_skin_BuzzingBlade05.json', wideEdge],
+    ['78030_skin_CrimsonEyes03a.json', { tx_heiping4: ['tx_heiping4'] }],
+    ['78030_skin_CrimsonEyes03b.json', { tx_heiping1: ['tx_heiping1', 'tx_heiping2'], tx_heiping3: ['tx_heiping3'], tx_heiping4: ['tx_heiping7'] }],
+    ['78030_skin_CrimsonEyes03b_ASMR.json', { tx_heiping1: ['tx_heiping1', 'tx_heiping4'], tx_heiping2: ['tx_heiping2', 'tx_heiping5'], tx_heiping3: ['tx_heiping3', 'tx_heiping6'] }],
+    ['78040_skin_Halo03a.json', { tx_heiping1: ['tx_heiping1'], tx_heiping2: ['tx_heiping2', 'tx_heiping4'], tx_heiping3: ['tx_heiping3'] }],
+    ['78040_skin_Halo03b.json', { tx_heiping2: ['tx_heiping2'], tx_heiping4: ['tx_heiping4'] }],
+    ['78040_skin_Halo03b_ASMR.json', { tx_heiping4: ['tx_heiping4'] }],
+    ['78040_skin_Halo03c.json', { tx_heiping2: ['tx_heiping2'] }],
+    ['CG0088_WakeUpFromADreamA.json', wideEdge],
+    ['CG0088_WakeUpFromADreamB.json', wideEdge],
+    ['CG0091_Arrogance.json', wideEdge],
+    ['CG0092_WideAwake.json', wideEdge],
+    ['CG098_GameOfDelight_ASMR.json', { tx_heiping2: ['tx_heiping2'], tx_heiping3: ['tx_heiping3'] }],
+  ]);
+  const fitMattes = new Map([
+    ['30180_skin_Machairodus05b.json', { ...machairodusMatte, bgkuang1: ['bgkuang1'], bgkuang2: ['bgkuang2'] }],
     ['60310_skin_Tizona04a.json', { tx_heiping4: ['tx_heiping4'] }],
     ['60310_skin_Tizona04b.json', { tx_heiping4: ['tx_heiping4'] }],
     ['70310_skin_Atum06b.json', { TX_BG_black: ['TX_BG_black', 'TX_BG_black2', 'TX_BG_black3', 'TX_BG_black4'] }],
-    ['70400_skin_LycorisRadiata03b.json', { heikuang: ['heikuang'] }],
     ['78050_skin_Osiris03a.json', wideEdge],
     ['78050_skin_Osiris03b.json', wideEdge],
     ['78050_skin_Osiris03b_ASMR.json', wideEdge],
@@ -435,37 +501,53 @@
     if (!layer) return null;
     const frame = modelFrame(layer.def.skeleton.split('/').pop(), animation);
     const { x, y, scaleX, scaleY, rotation } = layer.def.render;
-    if (!frame || rotation || !(scaleX > 0 && scaleY > 0)) return null;
-    return {
-      minX: x + frame.minX * scaleX, minY: y + frame.minY * scaleY,
-      maxX: x + frame.maxX * scaleX, maxY: y + frame.maxY * scaleY,
-    };
+    if (!frame || !(scaleX > 0 && scaleY > 0)) return null;
+    if (!rotation) {
+      return {
+        minX: x + frame.minX * scaleX, minY: y + frame.minY * scaleY,
+        maxX: x + frame.maxX * scaleX, maxY: y + frame.maxY * scaleY,
+      };
+    }
+    const rad = rotation * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const [px, py] of [[frame.minX, frame.minY], [frame.maxX, frame.minY], [frame.minX, frame.maxY], [frame.maxX, frame.maxY]]) {
+      const tx = x + (px * cos - py * sin) * scaleX;
+      const ty = y + (px * sin + py * cos) * scaleY;
+      if (tx < minX) minX = tx; if (tx > maxX) maxX = tx;
+      if (ty < minY) minY = ty; if (ty > maxY) maxY = ty;
+    }
+    return { minX, minY, maxX, maxY };
   }
 
-  function drawLayer(renderer, layer, animation = layer.state?.getCurrent(0)?.animation.name) {
-    const { skeleton } = layer;
-    const pma = layer.pma ?? Boolean(layer.atlas.pages[0]?.pma);
-    const file = layer.source?.skel ?? layer.def?.skeleton?.split('/').pop();
-    const removeTyrfingEdges = file === '60150_skin_Tyrfing05.json' && tyrfingSceneShots.includes(animation);
-    const mattes = removeTyrfingEdges ? wideEdge : frameMattes.get(file);
-    // Osiris uses the edge texture as part of the opening reveal.
-    // Cinnabar's changing close-up mask is intentionally outside this list.
-    if (!mattes || (file === '78050_skin_Osiris03a.json' && animation === 'in')) {
-      renderer.drawSkeleton(skeleton, pma);
-      return;
-    }
+  function withFrameMattes(layers, animation, original, render) {
     const muted = [];
-    for (const [region, names] of Object.entries(mattes)) {
-      for (const name of names) {
-        const slot = skeleton.findSlot(name);
-        if (slot?.attachment?.region?.name !== region || slot.color.a <= 0) continue;
-        muted.push([slot, slot.color.a]);
-        slot.color.a = 0;
+    try {
+      for (const layer of layers) {
+        const file = layer.source?.skel ?? layer.def?.skeleton?.split('/').pop();
+        const edge = file === '60150_skin_Tyrfing05.json' && tyrfingSceneShots.includes(animation);
+        const matte = perimeterMattes.get(file);
+        const kunlunIdle1 = file === '30500_skin_KunlunSP04a.json' && /^click[1-5]$/.test(animation);
+        const nagleringClick5 = file === '60050_skin_Naglering05.json' && animation === 'click5';
+        const mattes = kunlunIdle1 ? kunlunIdle1Layers : nagleringClick5 ? nagleringClick5Layers : original ? matte : edge ? wideEdge : fitMattes.get(file) ?? matte;
+        // Osiris uses the edge texture as part of the opening reveal.
+        if (!mattes || (file === '78050_skin_Osiris03a.json' && animation === 'in')) continue;
+        for (const [region, names] of Object.entries(mattes)) {
+          for (const name of names) {
+            const slot = layer.skeleton.findSlot(name);
+            if (slot?.attachment?.region?.name !== region || slot.color.a <= 0) continue;
+            muted.push([slot, slot.color.a]);
+            slot.color.a = 0;
+          }
+        }
       }
-    }
-    try { renderer.drawSkeleton(skeleton, pma); }
-    finally { for (const [slot, opacity] of muted) slot.color.a = opacity; }
+      return render();
+    } finally { for (const [slot, opacity] of muted) slot.color.a = opacity; }
   }
 
-  window.CrossCoreSceneFraming = { modelFrame, interactionFrame, drawLayer };
+  function drawLayer(renderer, layer, animation = layer.state?.getCurrent(0)?.animation.name, original = false) {
+    const pma = layer.pma ?? Boolean(layer.atlas.pages[0]?.pma);
+    return withFrameMattes([layer], animation, original, () => renderer.drawSkeleton(layer.skeleton, pma));
+  }
+
+  window.CrossCoreSceneFraming = { modelFrame, interactionFrame, withFrameMattes, drawLayer };
 })();

@@ -20,7 +20,7 @@
     const extra = [
       { key: 'azurlane', group: '碧蓝航线', index: 'azurlane-interaction/characters.json', page: 'azurlane-interaction/viewer/index.html?id=' },
       { key: 'crosscore-interaction', group: '交错战线 · 互动', index: 'crosscore-interaction/catalog/catalog.json', page: 'crosscore-interaction/viewer/index.html?model=' },
-      { key: 'crosscore', group: '交错战线 · Spine', index: 'crosscore/crosscore_chars.json?v=3d25e0f795d0', page: 'crosscore/viewer/cutscene.html?id=' },
+      { key: 'crosscore', group: '交错战线 · Spine', index: 'crosscore/crosscore_chars.json?v=20261229-6game-sync', page: 'crosscore/viewer/cutscene.html?id=' },
     ];
     const results = await Promise.allSettled(extra.map(async game => {
       if (!searchIndexes.has(game.key)) {

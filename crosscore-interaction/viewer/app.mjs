@@ -46,7 +46,7 @@ K.initTheme(libraryPrefs); K.bindThemePalette($('#btnTheme'), libraryPrefs);
 $('#thumbGrid').dataset.density = libraryPrefs.get('density', 'standard');
 $('#thumbGrid').dataset.kitDensityReady = '1';
 let sortMode = libraryPrefs.get('sortMode', 'name'), sortDirection = libraryPrefs.get('sortDirection', 'asc');
-const thumbnailManifest = await fetch(K.thumbnailURL('../../thumbs/index.json?v=20261127-portraits')).then(r => r.ok ? r.json() : null).catch(() => null);
+const thumbnailManifest = await fetch(K.thumbnailURL('../../thumbs/index.json?v=20261229-6game-sync')).then(r => r.ok ? r.json() : null).catch(() => null);
 const libraryThumbs = thumbnailManifest?.items || {};
 const thumbnailFor = row => {
   const path = libraryThumbs['crosscore-interaction:' + row.id];
