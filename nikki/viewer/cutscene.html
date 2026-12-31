@@ -288,7 +288,7 @@
   body.immersive .immersive-exit:hover { opacity: 1; }
 </style>
 <link rel="stylesheet" href="../../common/site-ui.css?v=20261122-game-audio"><script defer src="../../common/site-ui.js?v=20261122-framing-more"></script>
-  <script src="../../arthub-cos-config.js?v=20261229-6game-sync"></script>
+  <script src="../../arthub-cos-config.js?v=20261231-nikke19"></script>
   <script src="../../arthub-cos.js?v=20261121-voice-completion"></script>
 </head>
 <body>
@@ -3063,7 +3063,7 @@
 
   // ---------- 数据加载 ----------
   async function loadChars() {
-    const thumbnails = K.fetchJSON(K.thumbnailURL('../../thumbs/index.json?v=20261229-6game-sync')).then(td => {
+    const thumbnails = K.fetchJSON(K.thumbnailURL('../../thumbs/index.json?v=20261231-nikke19')).then(td => {
       webThumbs = td.items || {};
       const variant = cur?.cutscenes[Number(variantSel.value)];
       if (variant && (routeSource === 'crosscore' || variant.wallpaperId || variant.variant === 'HD')) {
